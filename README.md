@@ -111,6 +111,7 @@
 #### 版本選擇與「我的編輯版本」
 
 - 版本清單依「軌數差」與總音長差排序，並顯示比對依據、年份、國家、廠牌、目錄號。
+- 「封面」欄顯示該版本有沒有附帶專輯封面：**✓ 有**（資料來源附帶，選定後直接套用）、**△ 可能**（選定後再補查，例如改用同專輯其他版本或 GnuDB 補查，不一定找得到）、**— 無**。選取一列時，下方會說明封面的來源。
 - 編輯到一半改按「搜尋專輯資訊」或「重新選版本…」時，目前的編輯內容連同封面設定會自動保存為 **我的編輯版本**，排在清單最上方，可隨時換回（最多 5 份，依光碟區分）。
 - 取消版本選擇會保留目前的資料。
 - **沿用上一張**：多碟專輯可套用上一張的專輯名稱、演出者、曲風、封面，並自動把碟號加一。
@@ -462,6 +463,7 @@ The green (primary) button is always the next step: *Search album info* before y
 #### Choosing versions and "My edited version"
 
 - Candidates are sorted by track-count and total-duration difference and show match basis, year, country, label and catalog number.
+- The *Cover* column shows whether a release comes with cover art: **✓ yes** (provided by the source, applied when chosen), **△ maybe** (looked up after you choose, e.g. from another release of the same album or via GnuDB — not guaranteed) or **— none**. Selecting a row explains where the cover comes from.
 - If you search again or choose another version while editing, your current edits and cover settings are saved as **My edited version** at the top of the list (up to 5, per disc) so you can switch back.
 - Cancelling the version list keeps your current data.
 - **Reuse previous disc** copies album, artist, genre and cover from the previous disc of a multi-disc set and increments the disc number.

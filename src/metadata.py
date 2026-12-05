@@ -372,6 +372,53 @@ def build_local_disc_data(filepaths):
             'offsets': [str(offset) for offset in offsets], 'seconds': str(seconds)}
 
 
+def caa_front(release):
+    """MusicBrainz 版本在 Cover Art Archive 是否有正面封面：True／False；回應未提供時為 None。"""
+    flag = (release.get('cover-art-archive') or {}).get('front')
+    return None if flag is None else str(flag).lower() == 'true'
+
+
+def cover_status(info, is_local=None):
+    """版本清單顯示用的封面狀態：(代碼, 文字)。代碼為 yes／maybe／no。"""
+    if is_local is None:  # 本機版本的曲目帶有來源檔案路徑
+        is_local = any(t.get('source_path') for t in info.get('tracks', []))
+    if info.get('_saved_edit'):
+        if info.get('cover_action') == 'remove_front': return 'no', '移除正面'
+        if info.get('cover_path'): return 'yes', '有（已設定）'
+        return ('maybe', '保留原圖') if is_local else ('no', '無')
+    if info.get('cover_path') or info.get('cover_url') or info.get('cover_urls') or info.get('cover_release_ids'):
+        return 'yes', '有'
+    front = info.get('_caa_front')
+    if front is True:
+        return 'yes', '有'
+    if info.get('release_id') or info.get('release_group_id'):
+        if front is None: return 'maybe', '未確認'
+        # 這個版本沒有封面，但下載時會改用同專輯其他版本的封面
+        return ('maybe', '可能（同專輯）') if info.get('release_group_id') else ('no', '無')
+    source = info.get('source', '')
+    if ('GnuDB' in source or 'FreeDB' in source) and (
+            info.get('artist') not in ('', None, 'Unknown', 'Unknown Artist')
+            or info.get('album') not in ('', None, 'Unknown', 'Unknown Album')):
+        return 'maybe', '可能（補查）'
+    return 'no', '無'
+
+
+def cover_detail(info):
+    """選取版本時的封面說明（來源與取得方式）。"""
+    code, label = cover_status(info)
+    if info.get('_saved_edit'):
+        return {'有（已設定）': '使用你先前設定的封面', '移除正面': '寫入時移除正面封面',
+                '保留原圖': '保留音檔原本的封面'}.get(label, '沒有設定封面')
+    if info.get('cover_path'): return '已下載'
+    if info.get('cover_url'): return '有（iTunes 專輯封面）'
+    if info.get('cover_urls') or info.get('cover_release_ids'): return '有（GnuDB 提供的封面連結）'
+    if info.get('_caa_front') is True: return '有（Cover Art Archive 正面封面）'
+    if label == '可能（同專輯）': return '這個版本沒有封面，將改用同專輯其他版本的封面（若有）'
+    if label == '未確認': return '資料來源未提供封面資訊，選定後會到 Cover Art Archive 查詢'
+    if label == '可能（補查）': return '選定後會用專輯名稱到 GnuDB 補查封面'
+    return '沒有封面' + ('；可在「封面」選單手動選擇或補查 iTunes' if code == 'no' else '')
+
+
 def artist_credit_text(credits):
     return ''.join(credit if isinstance(credit, str) else
                    (credit.get('name') or credit.get('artist', {}).get('name', ''))
@@ -419,7 +466,8 @@ class MusicBrainzQueryEngine:
                             'country': release.get('country', ''),
                             'label': ', '.join(x.get('label', {}).get('name', '') for x in release.get('label-info-list', [])),
                             'catalog_number': ', '.join(x.get('catalog-number', '') for x in release.get('label-info-list', [])),
-                            'release_group_id': release.get('release-group', {}).get('id')})
+                            'release_group_id': release.get('release-group', {}).get('id'),
+                            '_caa_front': caa_front(release)})
                 except InterruptedError:
                     raise
                 except Exception as error:
@@ -993,6 +1041,7 @@ class MetadataManager:
                             "cover_path": None,
                             "release_id": rel["id"],
                             "release_group_id": rel.get('release-group', {}).get('id'),
+                            "_caa_front": caa_front(rel),
                             "country": rel.get('country', ''),
                             "label": ', '.join(x.get('label', {}).get('name', '') for x in rel.get('label-info-list', [])),
                             "catalog_number": ', '.join(x.get('catalog-number', '') for x in rel.get('label-info-list', [])),

@@ -14,7 +14,8 @@ from PIL import Image, ImageTk, ImageOps
 from config import DEFAULT_OUTPUT_DIR, DISCID_DLL, DEFAULT_FILENAME_TEMPLATE, UA_VER
 from engine import (AudioRipperEngine, validate_metadata, effective_metadata, tag_title,
                     keep_missing_number, sorted_track_metadata, filename_values)
-from metadata import MetadataManager, iTunesQueryEngine, suggest_local_mapping, apply_local_mapping
+from metadata import (MetadataManager, iTunesQueryEngine, suggest_local_mapping, apply_local_mapping,
+                      cover_status, cover_detail)
 from utils import (natural_filename_key, user_data_dir, FILENAME_FIELDS, validate_filename_template,
                    format_track_filename, load_filename_template, save_filename_template)
 from utils import load_settings, save_settings
@@ -56,8 +57,10 @@ class CandidateSelectionDialog(tk.Toplevel):
         self.transient(parent); self.grab_set()
 
     def setup_ui(self):
-        ttk.Label(self, text="找到多筆資料，請選擇最符合的一張 (請核對軌數與 Disc)：", padding=10).pack(fill="x")
-        columns = ("source", "artist", "album", "disc", "tracks", 'basis', 'delta', 'year', 'country', 'label', 'catalog')
+        ttk.Label(self, text="找到多筆資料，請選擇最符合的一張 (請核對軌數與 Disc)：", padding=(10, 10, 10, 0)).pack(fill="x")
+        ttk.Label(self, text='封面：✓ 有＝資料來源附帶封面，選定後直接套用　△ 可能＝選定後再補查，不一定找得到　— 無＝沒有封面',
+                  style='Muted.TLabel', padding=(10, 2, 10, 6)).pack(fill='x')
+        columns = ("source", "artist", "album", "disc", "tracks", 'cover', 'basis', 'delta', 'year', 'country', 'label', 'catalog')
         self.tree = ttk.Treeview(self, columns=columns, show="headings", selectmode="browse")
         self.tree.heading("source", text="來源 (版本/碟號)")
         self.tree.heading("artist", text="演出者")
@@ -73,15 +76,19 @@ class CandidateSelectionDialog(tk.Toplevel):
         self.tree.column("album", width=180)
         self.tree.column("disc", width=50)
         self.tree.column("tracks", width=50)
-        
+        self.tree.heading('cover', text='封面')
+        self.tree.column('cover', width=110, minwidth=60)
+
+        marks = {'yes': '✓', 'maybe': '△', 'no': '—'}
         for i, c in enumerate(self.candidates):
             disc_info = f"{c.get('disc', '1')}/{c.get('total_discs', '1')}"
+            code, label = cover_status(c)
             self.tree.insert("", "end", iid=str(i), values=(
                 c.get("source", "Unknown"),
                 c.get("artist", ""),
                 c.get("album", ""),
                 disc_info,
-                len(c.get("tracks", [])), c.get('_match_basis', ''), c.get('_track_delta', ''), c.get('year', ''),
+                len(c.get("tracks", [])), f'{marks[code]} {label}', c.get('_match_basis', ''), c.get('_track_delta', ''), c.get('year', ''),
                 c.get('country', ''), c.get('label', ''), c.get('catalog_number', '')
             ))
         self.tree.pack(fill="both", expand=True, padx=10, pady=5)
@@ -111,7 +118,8 @@ class CandidateSelectionDialog(tk.Toplevel):
             item = self.candidates[int(selected[0])]
             difference = item.get('_duration_delta')
             self.detail.set(f"版本 ID：{item.get('release_id') or item.get('collection_id') or '未提供'}｜音長差：" +
-                            (f'{difference:+.1f} 秒' if difference is not None else '無足夠資料') + '｜請核對版本與曲目')
+                            (f'{difference:+.1f} 秒' if difference is not None else '無足夠資料') +
+                            f'｜封面：{cover_detail(item)}｜請核對版本與曲目')
 
 class CoverSelectionDialog(tk.Toplevel):
     def __init__(self, parent, artist, album):
