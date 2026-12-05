@@ -45,11 +45,10 @@
 
 ### 下載與安裝
 
-1. 到本專案的 [Releases](../../releases) 下載最新版本，有兩種包裝：
-   - **資料夾版（onedir）**：解壓後執行 `CDRipperPro\CDRipperPro.exe`。啟動較快；請保留整個資料夾（含 `_internal`），不要只複製 EXE。
-   - **單檔版（onefile）**：只有一個 `CDRipperPro.exe`，方便攜帶；每次啟動需先解壓到暫存資料夾，稍慢。
-2. 不需要另外安裝 Python 或任何工具，fre:ac、FFmpeg、libdiscid 都已內含。
+1. 到本專案的 [Releases](../../releases) 下載最新版本的 `CDRipperPro-<版本>-win64.exe`。
+2. 這是單一執行檔，放在任何資料夾都能直接執行，不需安裝；fre:ac、FFmpeg、libdiscid 都已內含。每次啟動會先解壓到暫存資料夾，需要幾秒鐘。
 3. 系統需求：Windows 10／11 64 位元；CD 擷取需要光碟機（USB 外接亦可）。
+4. 執行檔沒有程式碼簽章，第一次執行時 Windows SmartScreen 可能顯示警告；確認檔案來自本專案的 Releases 後，按「其他資訊 › 仍要執行」。每個版本的 SHA-256 列在 Release 說明中，可用 `Get-FileHash` 核對。
 
 > 第一次啟動會開啟 **設定精靈**，約一分鐘即可完成外觀、輸出資料夾、格式、檔名與資料來源設定；之後可從「工具 › 設定精靈…」重新執行。
 
@@ -207,7 +206,7 @@
 | `backups\` | 本機寫入的 JSON 檔名紀錄 |
 | `reports\cd\` | CD 擷取／健康檢測報告 |
 
-可用環境變數 `CDRIPPERPRO_DATA_DIR` 指定其他位置。資料夾版與單檔版共用同一份資料。
+可用環境變數 `CDRIPPERPRO_DATA_DIR` 指定其他位置。不同版本的執行檔共用同一份資料。
 
 #### 疑難排解
 
@@ -263,9 +262,7 @@ CD-Text 透過 Windows `IOCTL_CDROM_READ_TOC_EX` 直接讀取；Discogs token �
    python -m pip install -r build_config/requirements.txt
    ```
 
-2. **準備 `tools/` 資料夾**：第三方執行檔體積大（約 176 MB）且各有授權，沒有放進版本庫。所需檔案與 SHA-256 列在 [build_config/tool-manifest.json](build_config/tool-manifest.json)，取得方式擇一：
-   - 最簡單：下載 Releases 的資料夾版，把 `CDRipperPro\_internal\tools\` 整個複製成專案根目錄的 `tools\`。
-   - 自行下載：[fre:ac 1.1.7](https://github.com/enzo1982/freac/releases/tag/v1.1.7)（Windows x64）、[FFmpeg 8.0.1](https://ffmpeg.org/download.html) 的 `ffmpeg.exe`、[libdiscid](https://github.com/metabrainz/libdiscid/releases) 的 `discid.dll`，依 manifest 的路徑放好。打包腳本會逐檔核對 SHA-256，不一致時停止並提示。
+2. **準備 `tools/` 資料夾**：第三方執行檔體積大（約 176 MB）且各有授權，沒有放進版本庫。請下載 [fre:ac 1.1.7](https://github.com/enzo1982/freac/releases/tag/v1.1.7)（Windows x64）、[FFmpeg 8.0.1](https://ffmpeg.org/download.html) 的 `ffmpeg.exe`、[libdiscid](https://github.com/metabrainz/libdiscid/releases) 的 `discid.dll`，依 [build_config/tool-manifest.json](build_config/tool-manifest.json) 列出的路徑放進專案根目錄的 `tools\`。打包腳本會逐檔核對 SHA-256，不一致時停止並提示。
 
 3. **執行**：
 
@@ -280,7 +277,7 @@ CD-Text 透過 Windows `IOCTL_CDROM_READ_TOC_EX` 直接讀取；Discogs token �
    python build_release.py --mode onefile
    ```
 
-   輸出在 `dist/phase2-onedir/` 與 `dist/phase2-onefile/`。打包後可用 `CDRipperPro.exe --self-test <報告.json>` 做自我測試。
+   輸出在 `dist/phase2-onedir/`（資料夾版）與 `dist/phase2-onefile/`（單檔版，即 Releases 發布的版本）。打包後可用 `CDRipperPro.exe --self-test <報告.json>` 做自我測試。
 
 測試程式與開發文件不包含在公開版本庫中。
 
@@ -393,11 +390,10 @@ CDRipperPro/
 
 ### Download and installation
 
-1. Download the latest version from [Releases](../../releases). Two packages are available:
-   - **Folder version (onedir)**: unzip and run `CDRipperPro\CDRipperPro.exe`. Starts faster; keep the whole folder (including `_internal`), not just the EXE.
-   - **Single-file version (onefile)**: one portable `CDRipperPro.exe`; it unpacks to a temporary folder on each start, so it starts a little slower.
-2. No Python or extra tools are needed — fre:ac, FFmpeg and libdiscid are bundled.
+1. Download `CDRipperPro-<version>-win64.exe` from the latest [Release](../../releases).
+2. It is a single portable executable — run it from any folder, no installation needed. fre:ac, FFmpeg and libdiscid are bundled. It unpacks to a temporary folder on each start, which takes a few seconds.
 3. Requirements: Windows 10 / 11 (64-bit); an optical drive (USB is fine) for CD ripping.
+4. The executable is not code-signed, so Windows SmartScreen may warn on first run. After confirming the file came from this project's Releases, choose *More info › Run anyway*. Each release lists the file's SHA-256 so you can check it with `Get-FileHash`.
 
 > On first launch a **setup wizard** guides you through appearance, output folder, format, file names and metadata sources in about a minute. Run it again any time from *Tools › Setup wizard…*.
 
@@ -557,7 +553,7 @@ Settings and logs are kept in `%LOCALAPPDATA%\CDRipperPro2`, not in the program 
 | `backups\` | JSON file-name logs of local writes |
 | `reports\cd\` | CD rip / health-check reports |
 
-Set the `CDRIPPERPRO_DATA_DIR` environment variable to use another location. Both packages share the same data.
+Set the `CDRIPPERPRO_DATA_DIR` environment variable to use another location. All versions of the executable share the same data.
 
 #### Troubleshooting
 
@@ -613,9 +609,7 @@ Full license texts of the Python packages are in [licenses/](licenses/).
    python -m pip install -r build_config/requirements.txt
    ```
 
-2. **Prepare the `tools/` folder.** The third-party binaries (about 176 MB, each under its own license) are not in the repository. Required files and SHA-256 hashes are listed in [build_config/tool-manifest.json](build_config/tool-manifest.json). Either:
-   - Easiest: download the folder version from Releases and copy `CDRipperPro\_internal\tools\` to `tools\` in the project root; or
-   - Download [fre:ac 1.1.7](https://github.com/enzo1982/freac/releases/tag/v1.1.7) (Windows x64), `ffmpeg.exe` from [FFmpeg 8.0.1](https://ffmpeg.org/download.html) and `discid.dll` from [libdiscid](https://github.com/metabrainz/libdiscid/releases), placed as listed in the manifest. The build script checks every SHA-256 and stops on a mismatch.
+2. **Prepare the `tools/` folder.** The third-party binaries (about 176 MB, each under its own license) are not in the repository. Download [fre:ac 1.1.7](https://github.com/enzo1982/freac/releases/tag/v1.1.7) (Windows x64), `ffmpeg.exe` from [FFmpeg 8.0.1](https://ffmpeg.org/download.html) and `discid.dll` from [libdiscid](https://github.com/metabrainz/libdiscid/releases), and place them in `tools\` in the project root as listed in [build_config/tool-manifest.json](build_config/tool-manifest.json). The build script checks every SHA-256 and stops on a mismatch.
 
 3. **Run**:
 
@@ -630,7 +624,7 @@ Full license texts of the Python packages are in [licenses/](licenses/).
    python build_release.py --mode onefile
    ```
 
-   Output goes to `dist/phase2-onedir/` and `dist/phase2-onefile/`. Run `CDRipperPro.exe --self-test <report.json>` on a build to self-test it.
+   Output goes to `dist/phase2-onedir/` (folder version) and `dist/phase2-onefile/` (single file, the one published in Releases). Run `CDRipperPro.exe --self-test <report.json>` on a build to self-test it.
 
 Test code and development documents are not included in the public repository.
 

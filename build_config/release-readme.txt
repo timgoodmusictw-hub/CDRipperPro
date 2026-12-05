@@ -1,5 +1,7 @@
-CDRipperPro 2.3.4-genre-history／曲風歷史與未知曲風提示
+CDRipperPro 2.4.0／新版介面、深色模式、設定精靈與 Discogs 曲風
 作者：tim_good_music
+
+2.4.0 重點：全新介面（模式切換、步驟指示、專輯卡片）、深色模式與介面大小（檢視選單）、首次使用設定精靈、Discogs 曲風查詢（工具 › Discogs 設定…）、切換資料來源前自動保存「我的編輯版本」、資料來源封面直接套用；並修正 MusicBrainz 查詢卡住與 CD-Text 少曲的問題。完整說明見 GitHub 專案頁的 README。
 
 啟動 CDRipperPro.exe。資料夾版請保留整個資料夾與 _internal，不要只複製 EXE。
 完整說明見 documents/README.md 及 documents/user/CD讀取檢測與校驗說明.md。

@@ -20,5 +20,5 @@ FORMAT_SETTINGS = {
 
 # User Agent
 UA_APP = "CDRipperPro"
-UA_VER = "2.3.4-genre-history"
+UA_VER = "2.4.0"
 UA_CONTACT = os.environ.get('CDRIPPERPRO_CONTACT', '')
