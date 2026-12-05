@@ -1,0 +1,44 @@
+# ── Python ───────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ── 建置輸出與暫存（可重新產生）─────────────────────────────
+dist/
+build/
+temp/
+
+# ── 不公開的開發資料 ─────────────────────────────────────
+# 開發紀錄、使用說明原稿與測試（含實機裝置資訊；README 已涵蓋使用說明）
+docs/
+tests/
+
+# ── 本機產生的資料（可能含裝置資訊、本機路徑、個人音樂清單）──
+# 測試／實機報告、建置報告、介面截圖
+reports/
+# 開發前的完整備份與舊版原始碼快照
+archive/
+
+# ── 第三方執行檔（體積大、各有授權；取得方式見 README）───────
+# tools/ 內含 fre:ac、FFmpeg、libdiscid；build_config/tool-manifest.json 記錄所需檔案與 SHA-256
+tools/
+
+# ── 使用者設定與憑證（程式實際存放於 %LOCALAPPDATA%\CDRipperPro2，這裡防止誤放進專案）──
+settings.json
+genre-history.json
+*.token
+*.key
+.env
+.env.*
+debug_log.txt
+
+# ── 編輯器與系統檔 ───────────────────────────────────────
+.vscode/
+.idea/
+.claude/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store

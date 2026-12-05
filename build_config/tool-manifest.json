@@ -1,0 +1,153 @@
+{
+  "format": "CDRipperPro-tools-1",
+  "freac_version": "1.1.7",
+  "ffmpeg_version": "8.0.1",
+  "original_bytes": 183891829,
+  "files": [
+    {
+      "path": "boca/boca.1.0.dll",
+      "bytes": 281392,
+      "sha256": "6c40a9e981ca86e50b0afc52d1710c584914b43f3d722bdfe4bb80db6b618343"
+    },
+    {
+      "path": "boca/boca_decoder_cdrip.1.0.dll",
+      "bytes": 88880,
+      "sha256": "f98be52ac18607abf81afacdb9839f331fe8eea7e6647bd55f93b549943a1368"
+    },
+    {
+      "path": "boca/boca_decoder_sndfile.1.0.dll",
+      "bytes": 54576,
+      "sha256": "0f065adb303681aaf7623f5d1ca3b5cccdcefca466bfed64d2f01a0ad2ef618d"
+    },
+    {
+      "path": "boca/boca_deviceinfo_cdrip.1.0.dll",
+      "bytes": 54064,
+      "sha256": "2136865060aa42a99dd5b7051c18123871e6c0e5889ecadb379755dbedaa617c"
+    },
+    {
+      "path": "boca/boca_encoder_sndfile.1.0.dll",
+      "bytes": 69936,
+      "sha256": "6232da55f8f2f2b1fb55df2970305b2b51f2c44c25e446fd0085bc196d4bd5ea"
+    },
+    {
+      "path": "boca/boca_encoder_sndfile_wave.1.0.dll",
+      "bytes": 54064,
+      "sha256": "89b27f50bb658cf32bb807351f6d0fa19c1ca2f80fb4772f95c4f7d5a02d3a71"
+    },
+    {
+      "path": "boca/boca_tagger_apev2.1.0.dll",
+      "bytes": 73520,
+      "sha256": "55cbb84b91747bbd8334c07cd3433d89e230c08ad1d3f329e852ccf9ef7f6361"
+    },
+    {
+      "path": "boca/boca_tagger_cart.1.0.dll",
+      "bytes": 50480,
+      "sha256": "68fb3c0a617d7351d575a61d455d4088fe70cbf334dd34c3cd59ac9d8585c56b"
+    },
+    {
+      "path": "boca/boca_tagger_flac.1.0.dll",
+      "bytes": 52016,
+      "sha256": "89463f4898ea98a254b653b416930cc90dbfa1b3e0ec2db46649d77a7c35b619"
+    },
+    {
+      "path": "boca/boca_tagger_id3v1.1.0.dll",
+      "bytes": 52528,
+      "sha256": "c16d2b2282a374d4ca50173564eb04f45f840684f1f4840fe313f34d06beb025"
+    },
+    {
+      "path": "boca/boca_tagger_id3v2.1.0.dll",
+      "bytes": 234800,
+      "sha256": "f12ed2a6b7b8b84906208cbd860c1e2b61f8ede84016836675f34d3f00b16934"
+    },
+    {
+      "path": "boca/boca_tagger_mp4.1.0.dll",
+      "bytes": 82736,
+      "sha256": "a4f14e68c11099c2136485e677f29eeffcae07654cda3c3effc2d39a992ade32"
+    },
+    {
+      "path": "boca/boca_tagger_riff.1.0.dll",
+      "bytes": 55088,
+      "sha256": "a706cd592f8aad35e92bf20e04f86bb2dd7ff7ccc2acac9e7f84835ac1caa186"
+    },
+    {
+      "path": "boca/boca_tagger_vorbis.1.0.dll",
+      "bytes": 78128,
+      "sha256": "48681feeabe08890c40d0e409180563d0df3332bb081c26a19e0e9796fb7786e"
+    },
+    {
+      "path": "boca/boca_tagger_wma.1.0.dll",
+      "bytes": 76592,
+      "sha256": "d44825021492e4d1c996f34b97040e5d2937a8c90b14e7b16c44ea8bc1e392ce"
+    },
+    {
+      "path": "CDRip.dll",
+      "bytes": 95936,
+      "sha256": "57ea51f068a8598bccbc81a22909c676b064228e9446e75705d4f0c164165a57"
+    },
+    {
+      "path": "codecs/SndFile.dll",
+      "bytes": 751104,
+      "sha256": "d2ea5555cf2447528e7e5b4f8eb07371700f8d1eefdd2f941c8b2e2bfc11f6eb"
+    },
+    {
+      "path": "COPYING",
+      "bytes": 18346,
+      "sha256": "04a6da0f0a6f6e71312544a83e8adcbeae50d554bd3915a3011210de6dcaca8b"
+    },
+    {
+      "path": "discid.dll",
+      "bytes": 40456,
+      "sha256": "e3bba899467d6e19f1b8e35e5cdffb803cbdc1fd4aff0729b9141dd6283d8dba"
+    },
+    {
+      "path": "eUpdate.dll",
+      "bytes": 261424,
+      "sha256": "7001b397a3f8becce4bbfec9077295fb9bc60f8c105cc0eb92bd804fccd894f4"
+    },
+    {
+      "path": "ffmpeg.exe",
+      "bytes": 99264000,
+      "sha256": "5af82a0d4fe2b9eae211b967332ea97edfc51c6b328ca35b827e73eac560dc0d"
+    },
+    {
+      "path": "freac.dll",
+      "bytes": 806704,
+      "sha256": "f81bdc7692721fac51b889049c53f201ae60b626ca6d87d6dc1ba62b91512f39"
+    },
+    {
+      "path": "freaccmd.exe",
+      "bytes": 119088,
+      "sha256": "42cb5d046d743385fed6040ae4f0de05a0a655437a342541202283f356990a3c"
+    },
+    {
+      "path": "iconv.dll",
+      "bytes": 925184,
+      "sha256": "3ee0ec30f52cebf3fca8d7f8f013de345d9b589d6fe4b0352df65d089c77a8e6"
+    },
+    {
+      "path": "libgcc.dll",
+      "bytes": 118784,
+      "sha256": "9a49c8df76e2b871638b2ee41cd7efac831a6fec855b15a11ec53dec6fe9d97d"
+    },
+    {
+      "path": "libstdc++.dll",
+      "bytes": 1788928,
+      "sha256": "a5235ebfb7abe2ed648d2209b594f8f16c482647858560e467367133a81c1cf0"
+    },
+    {
+      "path": "Readme",
+      "bytes": 32383,
+      "sha256": "f7349ed3028b07d75dc45fb7d45585873d5c13819292c9d9fbd9ba5cf0768198"
+    },
+    {
+      "path": "Readme.de",
+      "bytes": 38911,
+      "sha256": "f6053996f1440fc1f80b19c4919ef4c1d317620e9e7a4838dfe48f79336c7f86"
+    },
+    {
+      "path": "smooth.dll",
+      "bytes": 2410800,
+      "sha256": "839105f4787a0e43d35e6901a9d70d31e2da4ef7c7ba1b48304034d25bc5615a"
+    }
+  ]
+}
