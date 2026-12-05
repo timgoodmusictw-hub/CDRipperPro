@@ -10,6 +10,7 @@ import re
 import threading
 import time
 import unicodedata
+import urllib.parse
 
 from config import UA_APP, UA_VER
 from networking import check_cancelled, get as http_get, wait as cancellable_wait
@@ -57,6 +58,20 @@ def split_title(title):
     return (artist, album) if separator else ('', artist)
 
 
+def release_url(item):
+    """只產生 https://www.discogs.com/ 底下的網址；API 回傳異常的路徑時改用版本編號。"""
+    uri = str(item.get('uri') or '')
+    if re.fullmatch(r'/[A-Za-z0-9/_.%~-]{1,300}', uri) and '//' not in uri and '..' not in uri:
+        return WEB_ROOT + uri
+    release_id = item.get('id')
+    return f'{WEB_ROOT}/release/{release_id}' if isinstance(release_id, int) and release_id > 0 else WEB_ROOT
+
+
+def is_discogs_url(url):
+    parts = urllib.parse.urlsplit(str(url))
+    return parts.scheme == 'https' and parts.hostname == 'www.discogs.com' and not parts.username and not parts.password
+
+
 def format_genre(genres, styles, mode='style'):
     genres, styles = list(genres or []), list(styles or [])
     if mode == 'genre':
@@ -75,7 +90,8 @@ class DiscogsClient:
         token = str(token or '').strip()
         if not token: raise DiscogsError('尚未設定 Discogs 個人 token')
         self._token = token
-        self.user_agent = f'{UA_APP}/{UA_VER}' + (f' +{contact}' if contact else '')
+        # 聯絡信箱只提供給 MusicBrainz／GnuDB；Discogs 只看到程式名稱與版本（contact 參數保留相容，不再使用）。
+        self.user_agent = f'{UA_APP}/{UA_VER}'
 
     def __repr__(self):  # 避免 token 出現在除錯輸出
         return '<DiscogsClient>'
@@ -149,7 +165,7 @@ class DiscogsClient:
         return dict(id=item.get('id'), artist=item_artist, album=item_album, year=str(item.get('year') or ''),
                     country=item.get('country', ''), catno=item.get('catno', ''), formats=formats,
                     label=', '.join(item.get('label', [])[:2]), genres=list(item.get('genre', [])),
-                    styles=list(item.get('style', [])), url=WEB_ROOT + str(item.get('uri', '')),
+                    styles=list(item.get('style', [])), url=release_url(item),
                     score=round(min(score, 1.0), 3))
 
     def lookup(self, artist='', album='', catno='', barcode='', year='', mode='style'):

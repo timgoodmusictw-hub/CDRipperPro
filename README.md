@@ -227,8 +227,8 @@
 |---|---|---|---|
 | Python／Tkinter（ttk） | 3.13 | 程式語言與圖形介面 | PSF |
 | [Mutagen](https://github.com/quodlibet/mutagen) | 1.47.0 | 讀寫 ID3、MP4、FLAC、Vorbis 等標籤與內嵌封面 | GPL-2.0+ |
-| [Pillow](https://python-pillow.org/) | 12.0.0 | 封面讀取、驗證與縮圖 | HPND |
-| [Requests](https://requests.readthedocs.io/) | 2.32.5 | HTTPS 查詢（含逾時、取消、重試） | Apache-2.0 |
+| [Pillow](https://python-pillow.org/) | 13.0.0 | 封面讀取、驗證與縮圖 | HPND |
+| [Requests](https://requests.readthedocs.io/) | 2.34.2 | HTTPS 查詢（含逾時、取消、重試） | Apache-2.0 |
 | [musicbrainzngs](https://python-musicbrainzngs.readthedocs.io/) | 0.7.1 | 解析 MusicBrainz XML 回應 | BSD-2-Clause |
 | [PyInstaller](https://pyinstaller.org/) | 6.20.0 | 打包成 Windows 執行檔（僅建置時） | GPL-2.0（含 bootloader 例外） |
 
@@ -256,11 +256,14 @@ CD-Text 透過 Windows `IOCTL_CDROM_READ_TOC_EX` 直接讀取；Discogs token �
 
 ### 從原始碼執行與打包
 
-1. **安裝 Python 套件**（Windows x64、Python 3.13，含 Tkinter）：
+1. **建立獨立環境並安裝套件**（Windows x64、Python 3.13，含 Tkinter）。版本固定在 `build_config/requirements*.txt`，使用獨立環境可避免影響其他專案，也能確保打包進執行檔的是已修補的版本：
 
    ```powershell
-   python -m pip install -r build_config/requirements.txt
+   python -m venv .venv
+   .venv\Scripts\python -m pip install -r build_config/requirements.txt
    ```
+
+   以下指令請改用 `.venv\Scripts\python` 執行。
 
 2. **準備 `tools/` 資料夾**：第三方執行檔體積大（約 176 MB）且各有授權，沒有放進版本庫。請下載 [fre:ac 1.1.7](https://github.com/enzo1982/freac/releases/tag/v1.1.7)（Windows x64）、[FFmpeg 8.0.1](https://ffmpeg.org/download.html) 的 `ffmpeg.exe`、[libdiscid](https://github.com/metabrainz/libdiscid/releases) 的 `discid.dll`，依 [build_config/tool-manifest.json](build_config/tool-manifest.json) 列出的路徑放進專案根目錄的 `tools\`。打包腳本會逐檔核對 SHA-256，不一致時停止並提示。
 
@@ -319,7 +322,8 @@ CDRipperPro/
 
 - 程式 **沒有** 任何使用統計或遙測。
 - 只有在你按下搜尋、選定版本或取得封面時，才會連線到你勾選的服務；送出的內容只有查詢所需的 Disc ID、TOC、演出者、專輯名稱、條碼或目錄號。
-- 「查詢服務設定」中的聯絡信箱（選填）只放在 MusicBrainz／GnuDB 查詢的識別資訊中。
+- 封面只接受 JPEG／PNG，下載時優先使用 HTTPS；全程驗證 HTTPS 憑證。
+- 「查詢服務設定」中的聯絡信箱（選填）只送給 MusicBrainz 與 GnuDB；iTunes、Discogs、封面圖片主機與舊 FreeDB（HTTP）伺服器都不會收到。
 - Discogs token 以 Windows DPAPI 加密保存在本機，只放在 HTTPS 驗證標頭中。
 - 匯出工作結果時可選擇遮蔽個人檔案路徑。
 
@@ -574,8 +578,8 @@ Set the `CDRIPPERPRO_DATA_DIR` environment variable to use another location. All
 |---|---|---|---|
 | Python / Tkinter (ttk) | 3.13 | Language and GUI | PSF |
 | [Mutagen](https://github.com/quodlibet/mutagen) | 1.47.0 | Reading / writing ID3, MP4, FLAC, Vorbis tags and embedded art | GPL-2.0+ |
-| [Pillow](https://python-pillow.org/) | 12.0.0 | Cover loading, validation and thumbnails | HPND |
-| [Requests](https://requests.readthedocs.io/) | 2.32.5 | HTTPS lookups (timeouts, cancellation, retry) | Apache-2.0 |
+| [Pillow](https://python-pillow.org/) | 13.0.0 | Cover loading, validation and thumbnails | HPND |
+| [Requests](https://requests.readthedocs.io/) | 2.34.2 | HTTPS lookups (timeouts, cancellation, retry) | Apache-2.0 |
 | [musicbrainzngs](https://python-musicbrainzngs.readthedocs.io/) | 0.7.1 | Parsing MusicBrainz XML responses | BSD-2-Clause |
 | [PyInstaller](https://pyinstaller.org/) | 6.20.0 | Building the Windows executables (build time only) | GPL-2.0 with bootloader exception |
 
@@ -603,11 +607,14 @@ Full license texts of the Python packages are in [licenses/](licenses/).
 
 ### Running and building from source
 
-1. **Install Python packages** (Windows x64, Python 3.13 with Tkinter):
+1. **Create an isolated environment and install packages** (Windows x64, Python 3.13 with Tkinter). Versions are pinned in `build_config/requirements*.txt`; an isolated environment avoids affecting other projects and guarantees the patched versions are what gets bundled:
 
    ```powershell
-   python -m pip install -r build_config/requirements.txt
+   python -m venv .venv
+   .venv\Scripts\python -m pip install -r build_config/requirements.txt
    ```
+
+   Use `.venv\Scripts\python` for the commands below.
 
 2. **Prepare the `tools/` folder.** The third-party binaries (about 176 MB, each under its own license) are not in the repository. Download [fre:ac 1.1.7](https://github.com/enzo1982/freac/releases/tag/v1.1.7) (Windows x64), `ffmpeg.exe` from [FFmpeg 8.0.1](https://ffmpeg.org/download.html) and `discid.dll` from [libdiscid](https://github.com/metabrainz/libdiscid/releases), and place them in `tools\` in the project root as listed in [build_config/tool-manifest.json](build_config/tool-manifest.json). The build script checks every SHA-256 and stops on a mismatch.
 
@@ -666,7 +673,8 @@ CDRipperPro/
 
 - There is **no** telemetry or usage tracking.
 - The program only connects to the services you enable, and only when you search, choose a version or fetch a cover. It sends only what the lookup needs: Disc ID, TOC, artist, album title, barcode or catalog number.
-- The optional contact e-mail is used only to identify MusicBrainz / GnuDB queries.
+- Cover images are accepted only as JPEG / PNG and fetched over HTTPS whenever possible; HTTPS certificates are always verified.
+- The optional contact e-mail is sent only to MusicBrainz and GnuDB — never to iTunes, Discogs, cover-image hosts or legacy FreeDB (HTTP) servers.
 - The Discogs token is stored locally, encrypted with Windows DPAPI, and sent only in the HTTPS authorization header.
 - Exported job results can redact personal file paths.
 

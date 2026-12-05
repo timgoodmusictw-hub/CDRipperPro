@@ -5,7 +5,7 @@ import webbrowser
 from tkinter import messagebox, ttk
 
 from discogs import (GENRE_MODES, TOKEN_PAGE, WEB_ROOT, DiscogsClient, DiscogsError, discogs_settings,
-                     format_genre, save_discogs_settings)
+                     format_genre, is_discogs_url, save_discogs_settings)
 from genres import clean_genre, unique_genres
 
 
@@ -189,7 +189,8 @@ class DiscogsGenreDialog(tk.Toplevel):
 
     def open_selected(self):
         match = self.selected()
-        if match: webbrowser.open(match['url'])
+        # 只開啟 https://www.discogs.com/ 的網址，避免異常資料導向其他網站。
+        if match and is_discogs_url(match['url']): webbrowser.open(match['url'])
 
     def confirm(self):
         genre = clean_genre(self.var_genre.get())

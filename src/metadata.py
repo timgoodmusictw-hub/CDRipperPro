@@ -24,9 +24,10 @@ from musicbrainzngs.musicbrainz import LUCENE_SPECIAL
 from ctypes import c_char_p, c_int, c_void_p
 from utils import resource_path, user_data_dir, get_cd_drives, load_settings
 from config import DISCID_DLL, UA_APP, UA_VER, UA_CONTACT
-from networking import get as http_get, query_context, check_cancelled, wait as cancellable_wait
+from networking import get as http_get, query_context, check_cancelled, wait as cancellable_wait, contact_allowed
 
 ENABLE_DEBUG_LOG = False
+COVER_FORMATS = ('JPEG', 'PNG')  # 只接受這兩種封面格式（也限制 Pillow 使用的解碼器）
 
 
 class MusicBrainzAPI:
@@ -201,7 +202,8 @@ class CDDBQueryEngine:
         self.server_url = server_url; self.name = name
 
     def _params(self, command):
-        contact = load_settings().get('metadata_contact') or UA_CONTACT
+        # 只有 GnuDB（HTTPS）收到聯絡信箱；舊 FreeDB 伺服器走未加密 HTTP，一律匿名。
+        contact = (load_settings().get('metadata_contact') or UA_CONTACT) if contact_allowed(self.server_url) else ''
         identity = ' '.join(contact.split('@', 1)) if '@' in contact and not any(c.isspace() for c in contact) else 'anonymous localhost'
         return {'cmd': command, 'hello': f'{identity} CDRipperPro {UA_VER}', 'proto': '6'}
     
@@ -788,36 +790,55 @@ class MetadataManager:
                 self.log(f'  ⚠️ MusicBrainz 封面取得失敗: {error}')
         return None
 
+    def _fetch_cover_bytes(self, candidates):
+        """依序嘗試網址，回傳 (內容, 實際網址)；單張上限 20 MiB。"""
+        error = None
+        for url in candidates:
+            try:
+                response = http_get(url, timeout=15, stream=True)
+                try:
+                    response.raise_for_status()
+                    if int(response.headers.get('Content-Length') or 0) > 20 * 1024 * 1024:
+                        raise ValueError('封面超過 20 MiB 上限')
+                    chunks, size = [], 0
+                    for chunk in response.iter_content(65536):
+                        check_cancelled()
+                        size += len(chunk)
+                        if size > 20 * 1024 * 1024: raise ValueError('封面超過 20 MiB 上限')
+                        chunks.append(chunk)
+                    return b''.join(chunks), url
+                finally:
+                    response.close()
+            except InterruptedError:
+                raise
+            except ValueError:
+                raise
+            except Exception as exc:
+                error = exc
+        raise error or ValueError('沒有可用的封面網址')
+
     def _download_image(self, url):
         """驗證圖片內容，依真實 JPEG／PNG 格式儲存獨立的暫存封面。"""
         if not isinstance(url, str) or urllib.parse.urlparse(url).scheme not in ('http', 'https'):
             return None
-        if url.startswith('http://coverartarchive.org/'):
-            url = 'https://' + url[len('http://'):]
+        if url.startswith('http://'):
+            # 先嘗試 HTTPS，避免封面在傳輸中被竄改；主機不支援時才退回原本的 HTTP 網址。
+            candidates = ['https://' + url[len('http://'):], url]
+            if url.startswith('http://coverartarchive.org/'): candidates = candidates[:1]
+        else:
+            candidates = [url]
         try:
-            key = hashlib.sha256(url.encode('utf-8')).hexdigest()[:24]
+            key = hashlib.sha256(candidates[0].encode('utf-8')).hexdigest()[:24]
             for extension in ('.jpg', '.png'):
                 cached = os.path.join(self._cover_cache(), f'temp_cover_{key}{extension}')
                 if os.path.isfile(cached):
-                    with Image.open(cached) as picture:
+                    with Image.open(cached, formats=COVER_FORMATS) as picture:
                         picture.verify()
-                    self.cover_origin = url
+                    self.cover_origin = candidates[0]
                     return cached
-            response = http_get(url, timeout=15, stream=True)
-            try:
-                response.raise_for_status()
-                if int(response.headers.get('Content-Length') or 0) > 20 * 1024 * 1024:
-                    raise ValueError('封面超過 20 MiB 上限')
-                chunks, size = [], 0
-                for chunk in response.iter_content(65536):
-                    check_cancelled()
-                    size += len(chunk)
-                    if size > 20 * 1024 * 1024: raise ValueError('封面超過 20 MiB 上限')
-                    chunks.append(chunk)
-                data = b''.join(chunks)
-            finally:
-                response.close()
-            with Image.open(BytesIO(data)) as picture:
+            data, url = self._fetch_cover_bytes(candidates)
+            # 只讓 Pillow 解析 JPEG／PNG，其他格式（PSD、EPS、PDF、TIFF…）的解碼器不會被觸發。
+            with Image.open(BytesIO(data), formats=COVER_FORMATS) as picture:
                 if picture.width * picture.height > 30000000:
                     raise ValueError('封面超過 3,000 萬像素上限')
                 image_format = picture.format

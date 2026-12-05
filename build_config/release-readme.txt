@@ -1,5 +1,7 @@
-CDRipperPro 2.4.0／新版介面、深色模式、設定精靈與 Discogs 曲風
+CDRipperPro 2.4.1／資安修正版
 作者：tim_good_music
+
+2.4.1：升級 urllib3、Pillow、requests 修正已公開的安全性漏洞；封面只解析 JPEG／PNG 並優先使用 HTTPS；聯絡信箱只送給 MusicBrainz／GnuDB；Discogs 連結只開啟 discogs.com。
 
 2.4.0 重點：全新介面（模式切換、步驟指示、專輯卡片）、深色模式與介面大小（檢視選單）、首次使用設定精靈、Discogs 曲風查詢（工具 › Discogs 設定…）、切換資料來源前自動保存「我的編輯版本」、資料來源封面直接套用；並修正 MusicBrainz 查詢卡住與 CD-Text 少曲的問題。完整說明見 GitHub 專案頁的 README。
 

@@ -33,8 +33,6 @@ from discogs_dialogs import DiscogsGenreDialog, DiscogsSettingsDialog
 from jobs import retry_job, redact_report, result_summary
 from fileops import restore_backup
 from networking import get as http_get, query_context, check_cancelled
-import musicbrainzngs
-from config import UA_APP, UA_CONTACT
 
 # 這些欄位只描述版本來源或清單排序，不屬於使用者編輯的內容。
 VERSION_LABEL_KEYS = ('source', '_saved_edit', '_edit_origin', '_match_basis', '_track_delta', '_duration_delta')
@@ -169,7 +167,7 @@ class CoverSelectionDialog(tk.Toplevel):
                     img_url_high = img_url_thumb.replace("100x100bb.jpg", "600x600bb.jpg")
                     manager = getattr(self.master, '_cdripper_metadata', None)
                     if manager and (path := manager._download_image(img_url_thumb)):
-                        with Image.open(path) as image:
+                        with Image.open(path, formats=('JPEG', 'PNG')) as image:
                             image.thumbnail((120, 120))
                             self._post(self.add_image_button, image.copy(), img_url_high, i)
         except Exception as e:
@@ -561,8 +559,6 @@ class RipperGUI:
         self.root.protocol('WM_DELETE_WINDOW', self.on_close)
         self.root._cdripper_worker = self._start_worker
         self.root._cdripper_metadata = self.meta_mgr
-        contact = load_settings().get('metadata_contact') or UA_CONTACT
-        musicbrainzngs.set_useragent(UA_APP, UA_VER, contact)
 
         missing = self.engine.check_tools()
         if not self.meta_mgr.check_dependency(): missing.append(DISCID_DLL)
@@ -823,7 +819,7 @@ class RipperGUI:
 
     def on_network_settings(self):
         if self._busy: return
-        contact = simpledialog.askstring('查詢服務設定', '提供真實聯絡信箱，作為 MusicBrainz／GnuDB 查詢識別。\n留空則以匿名方式查詢，部分服務可能拒絕。\nHTTPS 憑證會驗證；舊 HTTP 來源需自行勾選。',
+        contact = simpledialog.askstring('查詢服務設定', '提供真實聯絡信箱，作為 MusicBrainz／GnuDB 查詢識別（只送給這兩個服務，不會送給 iTunes、Discogs 或封面圖片主機）。\n留空則以匿名方式查詢，部分服務可能拒絕。\nHTTPS 憑證會驗證；舊 HTTP 來源需自行勾選，且一律匿名。',
                                          initialvalue=load_settings().get('metadata_contact', ''), parent=self.root)
         if contact is None: return
         contact = contact.strip()
@@ -834,7 +830,6 @@ class RipperGUI:
         except OSError as exc:
             messagebox.showerror('無法儲存設定', str(exc), parent=self.root)
             return
-        musicbrainzngs.set_useragent(UA_APP, UA_VER, contact or UA_CONTACT)
 
     def on_find_cover(self):
         if self._busy or not self.current_metadata: return

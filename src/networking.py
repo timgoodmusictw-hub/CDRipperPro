@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
 import time
+import urllib.parse
 import requests
 from config import UA_APP, UA_VER, UA_CONTACT
 from utils import load_settings
@@ -33,9 +34,22 @@ def query_context(event):
         _cancelled.reset(token)
 
 
+# 聯絡信箱只提供給要求查詢者識別的服務；其他主機（iTunes、封面圖片主機、Discogs 等）只看到程式名稱與版本。
+CONTACT_HOSTS = ('musicbrainz.org', 'gnudb.org')
+
+
+def contact_allowed(url):
+    host = (urllib.parse.urlsplit(str(url)).hostname or '').lower()
+    return any(host == allowed or host.endswith('.' + allowed) for allowed in CONTACT_HOSTS)
+
+
+def user_agent(url=''):
+    contact = (load_settings().get('metadata_contact') or UA_CONTACT) if contact_allowed(url) else ''
+    return f'{UA_APP}/{UA_VER}' + (f' ({contact})' if contact else '')
+
+
 def get(url, **kwargs):
-    contact = load_settings().get('metadata_contact') or UA_CONTACT
-    kwargs.setdefault('headers', {'User-Agent': f'{UA_APP}/{UA_VER}' + (f' ({contact})' if contact else '')})
+    kwargs.setdefault('headers', {'User-Agent': user_agent(url)})
     event = _cancelled.get()
     for attempt in range(2 if event is not None else 1):
         check_cancelled()
