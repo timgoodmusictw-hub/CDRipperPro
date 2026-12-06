@@ -203,6 +203,7 @@ def apply_theme(root, theme='system', zoom=1.0):
         style.configure(f'{prefix}Title.TLabel', background=background, foreground=c['text'], font=title)
         style.configure(f'{prefix}Section.TLabel', background=background, foreground=c['text'], font=bold)
     style.configure('PageTitle.TLabel', background=c['bg'], foreground=c['text'], font=title)
+    style.configure('Section.TLabel', background=c['bg'], foreground=c['text'], font=bold)
     style.configure('AppTitle.TLabel', background=c['surface'], foreground=c['primary'], font=(family, pt(14), 'bold'))
     style.configure('Empty.TLabel', background=c['surface'], foreground=c['muted'], font=(family, pt(11)), justify='center')
     style.configure('Error.TLabel', background=c['bg'], foreground=c['danger'], font=base)

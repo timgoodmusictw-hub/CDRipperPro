@@ -50,7 +50,7 @@
 3. 系統需求：Windows 10／11 64 位元；CD 擷取需要光碟機（USB 外接亦可）。
 4. 執行檔沒有程式碼簽章，第一次執行時 Windows SmartScreen 可能顯示警告；確認檔案來自本專案的 Releases 後，按「其他資訊 › 仍要執行」。每個版本的 SHA-256 列在 Release 說明中，可用 `Get-FileHash` 核對。
 
-> 第一次啟動會開啟 **設定精靈**，約一分鐘即可完成外觀、輸出資料夾、格式、檔名與資料來源設定；之後可從「工具 › 設定精靈…」重新執行。
+> 第一次啟動會開啟 **設定精靈**，約一分鐘即可完成外觀、輸出資料夾、格式、檔名與資料來源設定。**Discogs token** 與 **讀取偏移** 是選用步驟，精靈內附取得方式的教學，不需要的話直接按「下一步」略過。之後可從「工具 › 設定精靈…」重新執行。
 
 ### 快速上手
 
@@ -165,7 +165,7 @@
 | 雙次讀取 | 關 | 每軌讀兩次比對，不一致時列為失敗、不輸出音檔；需約兩倍時間 |
 | 無損編碼比對 | 關 | 確認 ALAC／FLAC／WAV 輸出的 PCM 與擷取來源一致 |
 | 報告 | 關 | 每次工作保存 JSON／TXT 報告 |
-| 讀取偏移 | 0 | -2940～2940 取樣；首尾缺少音訊時補靜音、不超讀，未提供自動校準 |
+| 讀取偏移 | 0 | -2940～2940 取樣；首尾缺少音訊時補靜音、不超讀，未提供自動校準。查詢方式：在 [AccurateRip 光碟機偏移清單](http://www.accuraterip.com/driveoffsets.htm) 搜尋你的光碟機型號，填入「Correction Offset」（設定精靈會顯示偵測到的型號） |
 | 讀取倍速 | 自動 | 4～48 倍；實際速度由光碟機決定 |
 
 雙次讀取一致只代表讀取可重現，不等於通過 AccurateRip 等線上資料庫驗證。
@@ -400,7 +400,7 @@ CDRipperPro/
 3. Requirements: Windows 10 / 11 (64-bit); an optical drive (USB is fine) for CD ripping.
 4. The executable is not code-signed, so Windows SmartScreen may warn on first run. After confirming the file came from this project's Releases, choose *More info › Run anyway*. Each release lists the file's SHA-256 so you can check it with `Get-FileHash`.
 
-> On first launch a **setup wizard** guides you through appearance, output folder, format, file names and metadata sources in about a minute. Run it again any time from *Tools › Setup wizard…*.
+> On first launch a **setup wizard** guides you through appearance, output folder, format, file names and metadata sources in about a minute. The **Discogs token** and **read offset** steps are optional and include how-to instructions; just click *Next* to skip them. Run the wizard again any time from *Tools › Setup wizard…*.
 
 ### Quick start
 
@@ -517,7 +517,7 @@ Example: `{track:02d} - {artist} - {title}` → `03 - Artist - Title.flac`. CD r
 | Double read | Off | Reads each track twice; mismatches are marked failed and no file is written; takes about twice as long |
 | Lossless comparison | Off | Confirms ALAC / FLAC / WAV output PCM matches the ripped source |
 | Report | Off | Saves a JSON / TXT report for each job |
-| Read offset | 0 | −2940 to 2940 samples; pads silence at disc edges without overreading; no automatic calibration |
+| Read offset | 0 | −2940 to 2940 samples; pads silence at disc edges without overreading; no automatic calibration. To find yours, search your drive model in the [AccurateRip drive offset list](http://www.accuraterip.com/driveoffsets.htm) and use its "Correction Offset" (the setup wizard shows the detected model) |
 | Read speed | Auto | 4×–48×; the actual speed is decided by the drive |
 
 Matching double reads only show that the read was reproducible; they are not an AccurateRip-style online verification.
