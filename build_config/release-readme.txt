@@ -1,5 +1,7 @@
-CDRipperPro 2.4.1／資安修正版
+CDRipperPro 2.5.0／版本清單顯示封面、設定精靈新增選用步驟
 作者：tim_good_music
+
+2.5.0：選擇專輯資訊版本時新增「封面」欄（✓ 有／△ 可能／— 無）；設定精靈新增選用的「Discogs 曲風」頁（附取得 token 教學）與 CD 擷取頁的「讀取偏移」（附查詢教學與偵測到的光碟機型號），不需要可直接略過。
 
 2.4.1：升級 urllib3、Pillow、requests 修正已公開的安全性漏洞；封面只解析 JPEG／PNG 並優先使用 HTTPS；聯絡信箱只送給 MusicBrainz／GnuDB；Discogs 連結只開啟 discogs.com。
 
