@@ -257,6 +257,17 @@ class TrackEditorDialog(tk.Toplevel):
         var_art = tk.StringVar(value=self.metadata.get("artist", "Unknown"))
         ttk.Entry(frame_top, textvariable=var_art, width=50).grid(row=0, column=1, columnspan=3, sticky="w", padx=5, pady=2)
         self.vars["artist"] = var_art
+        # 把專輯演出者一次套用到每首的個別演出者；可復原上一次套用。
+        apply_row = ttk.Frame(frame_top)
+        apply_row.grid(row=0, column=4, sticky="w", padx=(4, 0))
+        self.btn_apply_artist = ttk.Button(apply_row, text="套用至所有曲目的演出者", style='Small.TButton',
+                                           command=self.apply_album_artist)
+        self.btn_apply_artist.pack(side='left')
+        self.btn_undo_artist = ttk.Button(apply_row, text="復原", style='Small.TButton', command=self.undo_album_artist)
+        self.var_apply_status = tk.StringVar()
+        ttk.Label(frame_top, textvariable=self.var_apply_status, style='Muted.TLabel', wraplength=330,
+                  justify='left').grid(row=1, column=4, rowspan=2, sticky='nw', padx=(4, 0))
+        self._artist_backup = None
 
         ttk.Label(frame_top, text="專輯名稱:").grid(row=1, column=0, sticky="e", padx=5, pady=2)
         var_alb = tk.StringVar(value=self.metadata.get("album", "Unknown"))
@@ -342,6 +353,32 @@ class TrackEditorDialog(tk.Toplevel):
         frame_btn.pack(fill="x")
         ttk.Button(frame_btn, text="儲存變更", command=self.on_save).pack(side="right", padx=5)
         ttk.Button(frame_btn, text="取消", command=self.destroy).pack(side="right", padx=5)
+
+    def apply_album_artist(self):
+        """把「專輯演出者」寫入每一首的「個別演出者」，並保留原值供復原。"""
+        artist = self.vars["artist"].get().strip()
+        if not artist:
+            messagebox.showwarning('專輯演出者是空白', '請先輸入專輯演出者，再套用到所有曲目。', parent=self)
+            return
+        artist_vars = [row[2] for row in self.track_vars]
+        changed = sum(var.get() != artist for var in artist_vars)
+        if not changed:
+            self.var_apply_status.set(f'所有曲目的演出者已經是「{artist}」')
+            return
+        self._artist_backup = [var.get() for var in artist_vars]
+        for var in artist_vars:
+            var.set(artist)
+        self.var_apply_status.set(f'已將 {changed} 首改為「{artist}」，按「儲存變更」後生效')
+        self.btn_undo_artist.pack(side='left', padx=(6, 0), after=self.btn_apply_artist)
+
+    def undo_album_artist(self):
+        """還原上一次「套用至所有曲目」之前的個別演出者。"""
+        if self._artist_backup is None: return
+        for (_, _, var, *_), value in zip(self.track_vars, self._artist_backup):
+            var.set(value)
+        self._artist_backup = None
+        self.btn_undo_artist.pack_forget()
+        self.var_apply_status.set('已復原各曲目原本的演出者')
 
     def on_save(self):
         new_meta = self.metadata.copy()
